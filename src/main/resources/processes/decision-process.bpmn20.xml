@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:activiti="http://activiti.org/bpmn"
+             targetNamespace="http://www.activiti.org/processdef">
+
+    <process id="decisionProcess" isExecutable="true">
+
+        <startEvent id="start"/>
+
+        <sequenceFlow sourceRef="start" targetRef="generate"/>
+
+        <serviceTask id="generate"
+                     name="Generate random"
+                     activiti:delegateExpression="${randomServiceTask}"/>
+
+        <sequenceFlow sourceRef="generate" targetRef="decision"/>
+
+        <exclusiveGateway id="decision" default="flowB"/>
+
+        <sequenceFlow id="flowA" sourceRef="decision" targetRef="taskA">
+            <conditionExpression xsi:type="tFormalExpression">
+                <![CDATA[${postValue + randomData >= 100}]]>
+            </conditionExpression>
+        </sequenceFlow>
+
+        <sequenceFlow id="flowB" sourceRef="decision" targetRef="taskB"/>
+
+        <userTask id="taskA" name="Task A"/>
+        <userTask id="taskB" name="Task B"/>
+
+        <sequenceFlow sourceRef="taskA" targetRef="end"/>
+        <sequenceFlow sourceRef="taskB" targetRef="end"/>
+
+        <endEvent id="end"/>
+
+    </process>
+
+</definitions>
